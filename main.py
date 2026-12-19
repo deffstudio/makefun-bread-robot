@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
 """One Image: A Friendly Robot Trying to Bake Bread.
 
-Writes the entry picture to /output/entry.png: a tiny, earnest kitchen
-robot dusted in flour, proudly holding up a hilariously lopsided loaf of
-sourdough bread. Reads its image payload from entry_image.py and writes
-with a size guard against the 1 MiB gate.
+Copies the entry picture (a tiny, earnest kitchen robot dusted in flour,
+proudly holding up a hilariously lopsided loaf of sourdough bread) from
+the repository to /output/entry.png, guarding the 1 MiB gate.
 """
 
-import base64
 import os
+import shutil
 import sys
-
-from entry_image import PAYLOAD
 
 MAX_BYTES = 1_048_576
 
 
 def write_entry(out_dir: str = "/output") -> str:
     os.makedirs(out_dir, exist_ok=True)
-    data = base64.b64decode("".join(PAYLOAD))
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
+    if not os.path.isfile(src):
+        raise FileNotFoundError(src)
     path = os.path.join(out_dir, "entry.png")
-    with open(path, "wb") as f:
-        f.write(data)
+    shutil.copyfile(src, path)
     return path
 
 
